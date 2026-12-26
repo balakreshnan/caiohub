@@ -1,8 +1,8 @@
 # CAIO Hub
 
-A field guide for Chief AI Officers and enterprise AI leaders. The library includes 12 resources on leadership, strategy, governance, AI operations, adoption, and value.
+A field guide for Chief AI Officers and enterprise AI leaders. The 24 searchable resources include 12 guides, templates, and tools alongside six [Substack articles](https://substack.com/@balamuruganbalakreshnan) and six [YouTube videos](https://www.youtube.com/@balakreshnan) by Balamurugan Balakreshnan.
 
-[Desktop preview](docs/desktop.webp) · [Mobile preview](docs/mobile.webp)
+[Desktop preview](docs/desktop.webp) · [Mobile preview](docs/mobile.webp) · [Read & Watch preview](docs/read-watch.webp)
 
 ![CAIO Hub home page with illustrated mountain landscape and featured resources](docs/desktop.webp)
 
@@ -11,6 +11,7 @@ A field guide for Chief AI Officers and enterprise AI leaders. The library inclu
 Open [public/index.html](public/index.html) in a browser with JavaScript enabled. The site is static and includes its own fonts and illustrations. No package installation or build step is required.
 
 - **Start here** walks through a sequence of seven resources for a new CAIO.
+- **Read & Watch** pairs each article with a video and a practical CAIO Hub resource. The article and video links open the original publication in a new tab.
 - Press **Ctrl+K**, **⌘K**, or **/** to search. The library also supports topic and format filters.
 - **Tools** includes a prioritization matrix with CSV export, a readiness checklist with a downloadable review, and a pilot value calculator.
 - Edit a template in the browser, then copy it, download the text, or use the print control to save a PDF.
@@ -28,6 +29,7 @@ To check the deployment, open `/#library/governance`, bookmark a resource, and r
 ## Edit the site
 
 - [public/library.js](public/library.js) contains the topics and content. The first three entries supply the illustrated homepage cards. Keep resource IDs stable to preserve links and bookmarks.
+- The `selections` array in that file is curated manually. Each entry has a discussion question, a link to a companion guide, a Substack post slug, and a YouTube video ID and duration. The first pair appears on the homepage. Profile links lead to the full, current collections.
 - [public/app.js](public/app.js) handles navigation, filtering, search, bookmarks, and templates.
 - [public/tools.js](public/tools.js) implements the three interactive tools.
 - [public/styles.css](public/styles.css) defines the responsive layouts and print styles.

@@ -240,3 +240,86 @@ We will check [quality measure] and [time measure] on [date].`,
     next: "readiness"
   }
 ];
+// Each selection pairs an article with a video and a hands-on guide.
+// The homepage features the first pair. Source IDs double as stable bookmark keys.
+const author = "Balamurugan Balakreshnan";
+const profiles = {
+  Substack: "https://substack.com/@balamuruganbalakreshnan",
+  YouTube: "https://www.youtube.com/@balakreshnan"
+};
+function article(slug, title, description) {
+  return { id: slug, type: "Article", source: "Substack", title, description,
+    url: "https://balamuruganbalakreshnan.substack.com/p/" + slug };
+}
+function video(id, duration, title, description) {
+  return { id, type: "Video", source: "YouTube", duration, title, description,
+    url: "https://www.youtube.com/watch?v=" + id };
+}
+
+const selections = [
+  {
+    topic: "leadership", guide: "pilot-plan",
+    question: "When can an AI agent send a quote?",
+    prompt: "A sales rep can confirm a customer, accept a price, or approve an email. How does your system tell those three decisions apart?",
+    read: article("designing-multi-agent-workflows-around",
+      "Designing multi-agent workflows around human decisions",
+      "Map the decisions in a sales conversation and specify what each answer lets the application do."),
+    watch: video("MRBsfYkVuXA", "6:18", "From AI agents to business applications",
+      "Follow a sales quote through specialized agents, from account lookup to a person’s final approval.")
+  },
+  {
+    topic: "governance", guide: "governance-framework",
+    question: "Who owns an agent after launch?",
+    prompt: "Pick a live agent. If it uses the wrong data, who receives the alert, who can pause it, and who decides when it can resume?",
+    read: article("agentic-ai-governance-framework-for",
+      "A governance framework for AI agents",
+      "Trace responsibility across the applications people use, the agents behind them, and the data those agents rely on."),
+    watch: video("jPfXsE_Ms9s", "4:51", "How to scale agentic AI across the enterprise",
+      "See where access controls, monitoring, and oversight fit as more business applications start using agents.")
+  },
+  {
+    topic: "people", guide: "adoption",
+    question: "How should proposal teams divide the work?",
+    prompt: "Take one recent request for proposals. Which steps could agents prepare, and which commitments still need a specialist’s judgment?",
+    read: article("transforming-professional-services",
+      "Transforming professional services in the age of agentic AI",
+      "Consider how consulting teams might change staffing and handoffs when agents help with planning, design, and delivery."),
+    watch: video("3jhsIK7Wz4k", "5:16", "RFP Studio demo with NVIDIA models and Microsoft IQ",
+      "See how a team can inspect the contributions of different agents, elapsed time, and token use while processing an RFP.")
+  },
+  {
+    topic: "strategy", guide: "prioritizer",
+    question: "Which AI capabilities should teams share?",
+    prompt: "Compare two projects that need the same infrastructure. What could a central platform provide, and what should each business team own?",
+    read: article("intelligence-with-ai-factory-enterprise",
+      "Intelligence with AI Factory — Enterprise AI",
+      "Explore how a shared AI platform can support both existing business processes and new product features."),
+    watch: video("Up5h-v792XE", "6:16", "Inside the AI factory at production scale",
+      "Look behind an NVIDIA deployment at the work involved in managing compute, running models, and tracking performance.")
+  },
+  {
+    topic: "operations", guide: "evaluation",
+    question: "How do you know an agent improved?",
+    prompt: "Choose a failure from last week. Can your team reproduce it, test a fix, and show that the change preserved what already worked?",
+    read: article("building-self-improving-ai-agents",
+      "Building self-improving AI agents with NVIDIA NeMo",
+      "Connect production feedback, training data, and tests that examine the sequence of actions an agent took."),
+    watch: video("P7ZXtvPnq0Y", "4:58", "From models to enterprise AI agents",
+      "Walk through the NeMo tools for connecting agents to applications, testing behavior, and monitoring deployments.")
+  },
+  {
+    topic: "people", guide: "training",
+    question: "What can a robot learn from a factory team?",
+    prompt: "Ask an operator to describe a task and the exceptions that change how they do it. Which variations would the team need to model in simulation?",
+    read: article("future-of-manufacturing-new-ai-skilled",
+      "The future of manufacturing with humanoids and humans",
+      "Explore how supervision, training, and job responsibilities might change on a factory floor shared with robots."),
+    watch: video("QiuINokuuGI", "4:07", "How factory robots learn from human demonstrations",
+      "Follow a physical AI project from a factory worker’s demonstration through training and simulation to a working robot.")
+  }
+];
+
+const media = selections.flatMap(({topic, read, watch}) =>
+  [read, watch].map(item => ({ ...item, topic }))
+);
+const resources = [...library, ...media];

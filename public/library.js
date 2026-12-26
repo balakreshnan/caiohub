@@ -244,9 +244,14 @@ We will check [quality measure] and [time measure] on [date].`,
 // The homepage features the first pair. Source IDs double as stable bookmark keys.
 const author = "Balamurugan Balakreshnan";
 const profiles = {
+  Medium: "https://medium.com/@balabala76",
   Substack: "https://substack.com/@balamuruganbalakreshnan",
   YouTube: "https://www.youtube.com/@balakreshnan"
 };
+function mediumArticle(slug, topic, minutes, title, description, guide) {
+  return { id: "medium-" + slug.split("-").pop(), source: "Medium", type: "Article",
+    url: "https://balabala76.medium.com/" + slug, topic, minutes, title, description, guide };
+}
 function article(slug, title, description) {
   return { id: slug, type: "Article", source: "Substack", title, description,
     url: "https://balamuruganbalakreshnan.substack.com/p/" + slug };
@@ -256,7 +261,44 @@ function video(id, duration, title, description) {
     url: "https://www.youtube.com/watch?v=" + id };
 }
 
+// Use the author's public Medium links so each story opens at its publication.
+const centerOfExcellence = mediumArticle(
+  "building-an-ai-center-of-excellence-coe-a-strategic-framework-for-enterprise-transformation-e5e0aac3d4e0",
+  "leadership", 5, "Building an AI Center of Excellence (CoE)",
+  "Define the CoE’s role in leadership, technology, talent, and governance. A predictive maintenance example shows how the four areas work together.",
+  "first-90-days"
+);
+const furtherReading = [
+  mediumArticle("ai-agents-governance-framework-for-cio-cto-4230f66a17f8",
+    "governance", 3, "AI agent governance for CIOs and CTOs",
+    "Balamurugan Balakreshnan and Nayan Paul outline how an agent CoE can assign responsibility for data, costs, monitoring, and alerts.",
+    "governance-framework"),
+  mediumArticle("small-teams-big-impact-reimagining-enterprise-ai-delivery-edf703c5855b",
+    "people", 2, "How small teams deliver enterprise AI",
+    "See how a small team can own an AI project from the first business decision through rollout, with security and governance specialists involved from the start.",
+    "adoption"),
+  mediumArticle("gen-ai-data-strategy-641288a5b7d7",
+    "strategy", 7, "Gen AI data strategy",
+    "Decide how to store, retrieve, and govern the documents your teams use for retrieval-augmented generation (RAG) and fine-tuning.",
+    "intake"),
+  mediumArticle("agentic-ai-in-the-real-world-8-hard-won-lessons-for-production-success-0b5f55373407",
+    "operations", 3, "Eight lessons from taking AI agents into production",
+    "Before a pilot, decide where an agent adds value, where a fixed rule works better, and how small the first release can be.",
+    "readiness"),
+  mediumArticle("ai-factories-fuel-enterprise-grade-intelligence-systems-5fa01d592729",
+    "strategy", 5, "How AI factories support enterprise applications",
+    "Separate the infrastructure needed to train models, run them, and generate software before deciding what belongs on a shared platform.",
+    "prioritizer")
+];
 const selections = [
+  {
+    topic: centerOfExcellence.topic, guide: centerOfExcellence.guide,
+    question: "What should an AI Center of Excellence own?",
+    prompt: "Which decisions belong with a central AI team, and which should stay with the business units that use its tools?",
+    read: centerOfExcellence,
+    watch: video("ian3puXz5tY", "5:39", "The Chief AI Officer’s playbook for scaling with a Center of Excellence",
+      "Explore how a Chief AI Officer can use an AI CoE to help business units share expertise and adopt AI.")
+  },
   {
     topic: "leadership", guide: "pilot-plan",
     question: "When can an AI agent send a quote?",
@@ -322,4 +364,4 @@ const selections = [
 const media = selections.flatMap(({topic, read, watch}) =>
   [read, watch].map(item => ({ ...item, topic }))
 );
-const resources = [...library, ...media];
+const resources = [...library, ...media, ...furtherReading];

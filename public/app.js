@@ -1,5 +1,6 @@
 const $ = selector => document.querySelector(selector);
 const iconPaths = {
+  Medium: '<g fill="currentColor" stroke="none"><ellipse cx="7" cy="12" rx="6.8" ry="7"/><ellipse cx="17.4" cy="12" rx="3.15" ry="6.5"/><ellipse cx="22.6" cy="12" rx="1.15" ry="5.9"/></g>',
   Article: '<path fill="currentColor" stroke="none" d="M3 2h18v2H3zm0 4h18v2H3zm0 4h18v12l-9-5-9 5Z"/>',
   Video: '<path fill="currentColor" fill-rule="evenodd" stroke="none" d="M12 4C1 4 1 4.4 1 12s0 8 11 8 11-.4 11-8 0-8-11-8ZM10 8.3v7.4l6.3-3.7Z"/>',
   search: '<circle cx="10.7" cy="10.7" r="7.5"/><path d="m16.2 16.2 5.1 5.1"/>',
@@ -56,6 +57,9 @@ function download(name, value, type = "text/plain") {
 }
 
 const byId = id => resources.find(item => item.id === id);
+const sourceIcon = { Medium: "Medium", Substack: "Article", YouTube: "Video" };
+const resourceIcon = item => icon(sourceIcon[item.source] || item.type);
+const mediaTime = item => item.minutes ? ` · ${item.minutes} min read` : item.duration ? " · " + item.duration : "";
 let saved = new Set(read("saved", []));
 const byTopic = (key, value) => `<a href="#library/${key}">${icon(value.icon)}${value.name}${icon("diagonal")}</a>`;
 const topicLinks = Object.entries(topics).map(([key, value]) => byTopic(key, value)).join("");
@@ -70,7 +74,7 @@ function saveButton(item, full = false) {
 
 function meta(item) {
   const format = item.source || item.type;
-  return `<div class="meta">${icon(item.type)}${format}<span></span>${topics[item.topic].name}${item.duration ? " · " + item.duration : ""}</div>`;
+  return `<div class="meta">${resourceIcon(item)}${format}<span></span>${topics[item.topic].name}${mediaTime(item)}</div>`;
 }
 
 function externalLink(url, content, className = "") {
@@ -79,14 +83,14 @@ function externalLink(url, content, className = "") {
 
 function profileLinks() {
   return Object.entries(profiles).map(([name, url]) =>
-    externalLink(url, icon(name === "Substack" ? "Article" : "Video") + name, "link")
+    externalLink(url, icon(sourceIcon[name]) + name, "link")
   ).join("");
 }
 
 function mediaLink(item) {
-  const label = item.duration ? "Watch on YouTube · " + item.duration : "Read on Substack";
+  const label = (item.type === "Video" ? "Watch" : "Read") + " on " + item.source + mediaTime(item);
   return `<div class="media-link">
-    ${externalLink(item.url, `<span class="kicker">${icon(item.type)} ${label}</span><span class="media-title">${item.title}</span>`)}
+    ${externalLink(item.url, `<span class="kicker">${resourceIcon(item)} ${label}</span><span class="media-title">${item.title}</span>`)}
     ${saveButton(item)}
   </div>`;
 }
@@ -99,7 +103,8 @@ function selectionPanel(selection, featured = false) {
       <p class="kicker">${featured ? "From " + author : topics[topic].name}</p>
       <${featured ? "h3" : "h2"}>${question}</${featured ? "h3" : "h2"}>
       <p>${prompt}</p>
-      ${featured ? `<div class="profiles">${profileLinks()}</div>` :
+      ${featured ? `<a class="link" href="#library?q=Medium&amp;format=Article">Browse the Medium reading list ${icon("right")}</a>
+        <div class="profiles">${profileLinks()}</div>` :
         `<a class="link" href="#resource/${guide}">${companion.title} ${icon("right")}</a>`}
     </div>
     <div class="media-links">${mediaLink(read)}${mediaLink(watch)}</div>
@@ -110,7 +115,13 @@ function insightsPage() {
   $("#view").innerHTML = `<div class="insights">
     ${showTitle("Read & watch", "Explore decisions facing AI leaders through articles and video walkthroughs by " + author + ".")}
     <div class="profiles">${profileLinks()}</div>
-    ${selections.map(pair => selectionPanel(pair)).join("")}
+    ${selectionPanel(selections[0])}
+    <section class="reading-list">
+      <h2>More CAIO reading on Medium</h2>
+      ${furtherReading.map(item => row(item)).join("")}
+    </section>
+    <h2 class="pair-heading">Substack articles &amp; videos</h2>
+    ${selections.slice(1).map(pair => selectionPanel(pair)).join("")}
   </div>`;
 }
 
@@ -128,7 +139,7 @@ function card(item) {
 function row(item, number) {
   const title = item.url ? externalLink(item.url, item.title) : `<a href="#resource/${item.id}">${item.title}</a>`;
   return `<article class="row">
-    <span class="tile">${number || icon(item.type)}</span>
+    <span class="tile">${number || resourceIcon(item)}</span>
     <div>${meta(item)}<h3>${title}</h3>
     <p>${item.description}</p></div>
     ${saveButton(item)}
@@ -137,7 +148,8 @@ function row(item, number) {
 
 const searchRecords = resources.map(item => ({
   item,
-  text: [item.title, item.description, topics[item.topic].name, item.type + "s", item.source, item.url && author, item.template, item.sections?.flat().join(" ")].join(" ").toLowerCase()
+  text: [item.title, item.description, topics[item.topic].name, item.type + "s", item.source, item.url && author,
+    item.source === "Medium" && "CAIO Chief AI Officer", item.template, item.sections?.flat().join(" ")].filter(Boolean).join(" ").toLowerCase()
 }));
 function findResources(input) {
   const words = input.trim().toLowerCase().split(/\s+/);
@@ -155,7 +167,7 @@ function quickResults() {
   const results = text ? findResources(text) : library.slice(0, 3);
   $("#matches").innerHTML = `<div class="kicker" role="status">${text ? results.length + " results" : "Featured resources"}</div>
     ${results.map(item => item.url
-      ? externalLink(item.url, `${icon(item.type)}<span>${item.title}<small>${item.source}</small></span>`)
+      ? externalLink(item.url, `${resourceIcon(item)}<span>${item.title}<small>${item.source}${mediaTime(item)}</small></span>`)
       : `<a href="#resource/${item.id}">${icon(item.type)}<span>${item.title}</span>${icon("right")}</a>`
     ).join("") || "<p>Try a different term, like “pilot” or “governance”.</p>"}`;
 }
@@ -182,7 +194,7 @@ function listPage(page, topic) {
   const toolsOnly = page === "tools";
   const heading = isSaved ? showTitle("Saved resources", "Your reading list is stored in this browser.") :
     toolsOnly ? showTitle("Interactive tools", "Compare projects, check readiness, and model the value of a pilot.") :
-    showTitle("Resource library", "Search playbooks, frameworks, templates, tools, Substack articles, and YouTube videos.");
+    showTitle("Resource library", "Search playbooks, frameworks, templates, tools, articles from Medium and Substack, and YouTube videos.");
   const types = [...new Set(resources.map(item => item.type))];
   $("#view").innerHTML = `<div class="collection">${heading}
     ${toolsOnly ? "" : `<div class="filters">
@@ -257,7 +269,11 @@ function resourcePage(item) {
         <h2>${pair.question}</h2>
         <div class="media-links">${mediaLink(pair.read)}${mediaLink(pair.watch)}</div>
       </aside>`).join("")}
-    <aside><p class="kicker">Related resource</p>${row(next)}</aside>
+    <aside>
+      <p class="kicker">Related reading</p>
+      ${furtherReading.filter(article => article.guide === item.id).map(article => row(article)).join("")}
+      ${row(next)}
+    </aside>
   </article>`;
   $("#print").onclick = () => window.print();
   if (item.template) {
@@ -294,7 +310,7 @@ function aboutPage() {
       <p>What should your team pilot first? Who can approve a rollout? What evidence belongs in the next board update? CAIO Hub brings together short playbooks, editable templates, frameworks, and interactive tools to help you answer those questions.</p>
       <p>Use the examples as starting points. Adapt the scoring, review steps, and assumptions to your organization and check them with the people responsible for each decision.</p>
       <h2>More from ${author}</h2>
-      <p>In <a href="#insights">Read &amp; Watch</a>, Balamurugan’s writing and video walkthroughs explore how teams put AI to work, from approving a sales quote to testing a new agent.</p>
+      <p>Explore the <a href="#library?q=Medium&amp;format=Article">Medium reading list</a> for guidance on building an AI Center of Excellence, choosing a data strategy, and organizing delivery teams. <a href="#insights">Read &amp; Watch</a> pairs articles with video walkthroughs.</p>
       <div class="profiles">${profileLinks()}</div>
       <h2>What stays in your browser</h2>
       <p>No account is required. Saved resources, your prioritization matrix, and readiness checks stay in this browser until you remove them or clear site data. Template edits and calculator inputs last only while you have the resource open. Search and tools run locally.</p>

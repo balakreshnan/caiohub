@@ -18,9 +18,10 @@ Use a test address you control for the first end-to-end run. The static review i
 ## 2. Create the table and dashboard
 
 1. Open **SQL Editor → New query** in that project.
-2. Copy all of [network.sql](network.sql), paste it into the editor, then click **Run**. The last query should return counts, all zero for a new database. This script can also upgrade the first review schema in place.
-3. Open **Table Editor → public → caio_requests**. Confirm the table exists and row-level security is enabled. Leave browser roles without table policies. The server alone calls the Data API for these records.
-4. In the repository root run `node scripts/check-network.js`. This read-only diagnostic prints no credentials, names, or application details. Look for the database and dashboard success line. Pending provider or mail checks are expected until later steps. If the table or function is missing, check you used the same project, ran the full SQL file, and enabled the public schema in Data API settings.
+2. Paste the entire [network.sql](network.sql) file by itself into the empty editor. Click **Run**. Successful setup returns no rows. The single `DO` block also upgrades the earlier review schema in place.
+3. Open a **second new query**. Run only [network-check.sql](network-check.sql) or type `select public.caio_dashboard() as stats;`. Expect one row with counts, all zero for a new database. Keep this check separate from the setup block so each run uses one prepared statement.
+4. Open **Table Editor → public → caio_requests**. Confirm the table exists and row-level security is enabled. Leave browser roles without table policies. The server alone calls the Data API for these records.
+5. In the repository root run `node scripts/check-network.js`. This read-only diagnostic prints no credentials, names, or application details. Look for the database and dashboard success lines. Pending provider or mail checks are expected until later steps. If the table or function is missing, check you used the same project, ran the full SQL file, and enabled the public schema in Data API settings.
 
 ## 3. Configure verification codes
 

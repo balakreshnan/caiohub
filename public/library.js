@@ -99,6 +99,12 @@ Next review
     next: "measurement"
   },
   {
+    id: "maturity", title: "AI maturity assessment",
+    type: "Tool", topic: "strategy",
+    description: "Answer ten questions about your AI program and get a personalized 90-day plan. Your answers stay in this browser.",
+    next: "first-90-days"
+  },
+  {
     id: "intake", title: "AI use case intake form",
     type: "Template", topic: "governance",
     description: "Gather the context a reviewer needs to assess a proposed AI workflow.",

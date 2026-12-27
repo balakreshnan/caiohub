@@ -1,5 +1,8 @@
 const $ = selector => document.querySelector(selector);
 const iconPaths = {
+  calendar: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4m8-4v4M8 15h2m4 0h2"/>',
+  mic: '<rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 11a7 7 0 0 0 14 0m-7 7v4m-4 0h8"/>',
+  check: '<path d="M4 12l5 5L20 6"/>',
   Medium: '<g fill="currentColor" stroke="none"><ellipse cx="7" cy="12" rx="6.8" ry="7"/><ellipse cx="17.4" cy="12" rx="3.15" ry="6.5"/><ellipse cx="22.6" cy="12" rx="1.15" ry="5.9"/></g>',
   Article: '<path fill="currentColor" stroke="none" d="M3 2h18v2H3zm0 4h18v2H3zm0 4h18v12l-9-5-9 5Z"/>',
   Video: '<path fill="currentColor" fill-rule="evenodd" stroke="none" d="M12 4C1 4 1 4.4 1 12s0 8 11 8 11-.4 11-8 0-8-11-8ZM10 8.3v7.4l6.3-3.7Z"/>',
@@ -193,7 +196,7 @@ function listPage(page, topic) {
   const isSaved = page === "saved";
   const toolsOnly = page === "tools";
   const heading = isSaved ? showTitle("Saved resources", "Your reading list is stored in this browser.") :
-    toolsOnly ? showTitle("Interactive tools", "Compare projects, check readiness, and model the value of a pilot.") :
+    toolsOnly ? showTitle("Interactive tools", "Assess AI maturity, compare projects, check readiness, and model the value of a pilot.") :
     showTitle("Resource library", "Search playbooks, frameworks, templates, tools, articles from Medium and Substack, and YouTube videos.");
   const types = [...new Set(resources.map(item => item.type))];
   $("#view").innerHTML = `<div class="collection">${heading}
@@ -245,7 +248,7 @@ function listPage(page, topic) {
 function resourcePage(item) {
   document.title = item.title + " — CAIO Hub";
   const next = byId(item.next);
-  $("#view").innerHTML = `<article class="reader ${item.type === "Tool" ? "wide" : ""}">
+  $("#view").innerHTML = `${item.id === "maturity" ? networkNav("maturity") : ""}<article class="reader ${item.type === "Tool" ? "wide" : ""}">
     <div class="reader-actions">
       <a href="#library" class="link">${icon("back")} Resource library</a>
       <div class="actions"><button class="icon-btn" title="Print or save as PDF" id="print" aria-label="Print or save as PDF">${icon("print")}</button>${saveButton(item, true)}</div>
@@ -312,8 +315,11 @@ function aboutPage() {
       <h2>More from ${author}</h2>
       <p>Explore the <a href="#library?q=Medium&amp;format=Article">Medium reading list</a> for guidance on building an AI Center of Excellence, choosing a data strategy, and organizing delivery teams. <a href="#insights">Read &amp; Watch</a> pairs articles with video walkthroughs.</p>
       <div class="profiles">${profileLinks()}</div>
-      <h2>What stays in your browser</h2>
-      <p>No account is required. Saved resources, your prioritization matrix, and readiness checks stay in this browser until you remove them or clear site data. Template edits and calculator inputs last only while you have the resource open. Search and tools run locally.</p>
+      <h2>Connect with peers</h2>
+      <p>Explore the <a href="#network">CAIO Network</a> for executive roundtables and interviews. You can take the <a href="#resource/maturity">AI maturity assessment</a> without joining.</p>
+      <h2>How your information is used</h2>
+      <p>Search and tools run locally. Saved resources, assessments, and your prioritization matrix stay in this browser until you remove them or clear site data. Template edits and calculator inputs last only while you have the resource open.</p>
+      <p>Membership and roundtable forms tell you where your information goes before you submit. In live mode, organizers receive your details to review your request and follow up by email. Applications are private. This browser saves a private request code so you can check the decision in <a href="#network/status">My requests</a>.</p>
     </div>
     <div class="actions"><a class="button" href="#start">Start here ${icon("right")}</a><a class="button secondary" href="#library">Explore resources</a></div></article>`;
 }
@@ -385,7 +391,7 @@ function currentRoute() {
 }
 const startTitle = document.title;
 function render() {
-  const [page, id] = currentRoute();
+  const [page, id, eventId] = currentRoute();
   const home = page === "home";
   closeMenus();
   dialog.close();
@@ -398,6 +404,7 @@ function render() {
     else a.removeAttribute("aria-current");
   });
   if (home) document.title = startTitle;
+  else if (page === "network") networkPage(id, eventId);
   else if (["library","saved","tools"].includes(page)) listPage(page, id);
   else if (page === "resource" && library.some(item => item.id === id)) resourcePage(byId(id));
   else if (page === "insights") insightsPage();

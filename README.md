@@ -6,14 +6,16 @@ A field guide and peer network for Chief AI Officers and enterprise AI leaders. 
 
 [CAIO Network](docs/network.webp) · [Mobile network](docs/network-mobile.webp) · [Sample maturity report](docs/maturity.webp)
 
+[Organizer dashboard](docs/organizer.webp) · [Email verification](docs/verification.webp) · [Step-by-step Supabase setup](docs/network.md)
+
 ![CAIO Hub home page with illustrated mountain landscape and featured resources](docs/desktop.webp)
 
 ## Review locally
 
 Open [public/index.html](public/index.html) in a browser with JavaScript enabled. The preview includes its own fonts and illustrations. No package installation or build step is required.
 
-1. Choose **Join the CAIO Network** → **Apply to join**. Select **Fill example**, tick the preview checkbox, and submit.
-2. Pick **Review test request** to approve, decline, or reopen the request. Check the decision under **My requests** in the same tab. **Clear sample data** empties the test queue.
+1. Choose **Join the CAIO Network** → **Apply to join**. Select **Fill example**, tick the preview checkbox, and choose **Send verification code**. Use the sample code and select **Verify & submit**.
+2. Pick **Review test request** to approve, decline, or reopen the request. **Load examples** adds six fictitious entries to the dashboard. Try **Preview emails**, **Export CSV**, and **Sign out** to see the provider buttons. Check the decision under **My requests** in the same tab. **Clear sample data** empties the test queue.
 3. Register for an executive roundtable. Each topic has its own agenda, preparatory reading, and registration list. Dates remain open until scheduled.
 4. Open **CAIO Spotlight** to read three executive profiles and the original interviews. Each includes a question for your team and a related resource.
 5. Take **AI maturity**. Ten questions produce scores for five areas, links to relevant resources, and a downloadable 90-day plan. You can revisit or clear your answers.
@@ -30,11 +32,11 @@ Open [public/index.html](public/index.html) in a browser with JavaScript enabled
 
 Bookmarks, prioritization data, maturity answers, and readiness checks use local storage for the current browser and origin. Template edits and calculator inputs reset when the reader leaves the resource. The calculator uses example inputs and US dollars.
 
-Local files, loopback addresses, and Vercel Preview use a sample queue in tab storage. Use fictional details only. Production requests go through [api/network.js](api/network.js) to a private Supabase table. The browser remembers the private lookup codes. The organizer key is kept in memory while reviewing. The site sends no automatic emails.
+Local files and Vercel Preview use a sample queue in tab storage. The connected server at `http://localhost:4190` and Vercel Production use [api/network.js](api/network.js) with Supabase after setup. Live verification codes use Supabase Auth and custom SMTP. Resend handles applicant confirmations, organizer alerts, and approval emails. The browser remembers private request lookup codes. [api/auth.js](api/auth.js) handles Google and Microsoft sign-in for designated organizers.
 
 ## Publish with Vercel
 
-Follow the [network setup guide](docs/network.md) before accepting real requests. The [Vercel configuration](vercel.json) serves `public` with a Node.js function in `api`. Keep the repository root as the project root and leave the build command empty. Production forms stay unavailable until the server has its configuration. Reading, tools, and interviews work independently.
+Follow the [network setup guide](docs/network.md) before accepting real requests. The [Vercel configuration](vercel.json) serves `public` with Node.js functions in `api`. Use Node 22+ and install the locked dependencies with `pnpm install --frozen-lockfile`. Keep the repository root as the project root and leave the build command empty. Production forms stay unavailable until the server has its configuration. Reading, tools, and interviews work independently.
 
 To check the deployment, open `/#library/governance`, bookmark a resource, and refresh. Then compare two pilots at `/#resource/prioritizer` and export the results.
 

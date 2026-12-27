@@ -51,7 +51,7 @@ function validateRequest(data) {
   const note = text("note", 600);
   const circle = member ? text("circle", 60) : "";
   const zone = member ? "" : text("zone", 80);
-  if (!name || !role || !company || !/^[^\s@<>?&#]+@[a-z0-9.-]+\.[a-z]{2,}$/i.test(email)) {
+  if (!name || !role || !company || !/^[^\s@<>?&#,;]+@[a-z0-9.-]+\.[a-z]{2,}$/i.test(email)) {
     throw new Error("Check your name, work email, role, and organization.");
   }
   if (member && (!circles.some(([title]) => title === circle) || !note)) {
@@ -64,4 +64,43 @@ function validateRequest(data) {
   return {kind, name, email, role, company, note, circle, zone};
 }
 
-if (typeof module !== "undefined") module.exports = {validateRequest};
+// These plain-text messages are shared by the preview and the server.
+function networkMessages(row, origin) {
+  const member = row.kind === "membership";
+  const title = requestTitle(row.kind);
+  const status = origin + "/#network/status";
+  const upcoming = member ? "Explore the roundtables at " + origin + "/#network/roundtables" :
+    "An organizer will follow up with meeting details.";
+  return {
+    welcome: {
+      subject: member ? "Welcome to CAIO Hub · Application received" : "Roundtable request received · " + title,
+      text: [
+        "Thank you for verifying your email.",
+        member ? "An organizer will review your founding membership application." :
+          "An organizer will review your request for “" + title + "”. Your seat is pending approval.",
+        "Check your request at " + status,
+        "Keep this lookup code private. " + row.id
+      ].join("\n\n")
+    },
+    alert: {
+      subject: member ? "New CAIO Network application" : "New seat request · " + title,
+      text: "A verified request for “" + title + "” is ready for review.\n\nOpen the organizer dashboard at " + origin + "/#network/review"
+    },
+    approval: {
+      subject: member ? "You’re approved · Welcome to the CAIO Network" : "Seat approved · " + title,
+      text: [
+        member ? "Welcome to the CAIO Network. Your founding membership has been approved." :
+          "Your seat for “" + title + "” has been approved.",
+        upcoming, "Check your request at " + status
+      ].join("\n\n")
+    }
+  };
+}
+
+function pendingMail(row) {
+  if (!row.verified_at) return [];
+  return ["welcome","alert",...(row.status === "approved" ? ["approval"] : [])]
+    .filter(type => !row[type + "_sent_at"]);
+}
+
+if (typeof module !== "undefined") module.exports = {validateRequest, networkMessages, pendingMail};

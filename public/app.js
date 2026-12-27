@@ -1,5 +1,8 @@
 const $ = selector => document.querySelector(selector);
 const iconPaths = {
+  mail: '<rect x="2" y="5" width="20" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',
+  azure: '<g stroke="none"><path fill="#f25022" d="M1 1h10v10H1z"/><path fill="#7fba00" d="M13 1h10v10H13z"/><path fill="#00a4ef" d="M1 13h10v10H1z"/><path fill="#ffb900" d="M13 13h10v10H13z"/></g>',
+  google: '<g stroke-width="4"><path stroke="#4285f4" d="M12 12h9q0 5-3.2 7"/><path stroke="#34a853" d="M17.8 19A9 9 0 0 1 4 16"/><path stroke="#fbbc05" d="M4 16a9 9 0 0 1 0-8"/><path stroke="#ea4335" d="M4 8A9 9 0 0 1 18 5"/></g>',
   calendar: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4m8-4v4M8 15h2m4 0h2"/>',
   mic: '<rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 11a7 7 0 0 0 14 0m-7 7v4m-4 0h8"/>',
   check: '<path d="M4 12l5 5L20 6"/>',
@@ -319,7 +322,7 @@ function aboutPage() {
       <p>Explore the <a href="#network">CAIO Network</a> for executive roundtables and interviews. You can take the <a href="#resource/maturity">AI maturity assessment</a> without joining.</p>
       <h2>How your information is used</h2>
       <p>Search and tools run locally. Saved resources, assessments, and your prioritization matrix stay in this browser until you remove them or clear site data. Template edits and calculator inputs last only while you have the resource open.</p>
-      <p>Membership and roundtable forms tell you where your information goes before you submit. In live mode, organizers receive your details to review your request and follow up by email. Applications are private. This browser saves a private request code so you can check the decision in <a href="#network/status">My requests</a>.</p>
+      <p>Live registration uses Supabase Auth to verify your email. Requesting a code creates an authentication record. After verification, we save your application in Supabase for organizer review. Resend handles confirmation and approval emails. This browser saves a private lookup code so you can check the decision in <a href="#network/status">My requests</a>.</p>
     </div>
     <div class="actions"><a class="button" href="#start">Start here ${icon("right")}</a><a class="button secondary" href="#library">Explore resources</a></div></article>`;
 }

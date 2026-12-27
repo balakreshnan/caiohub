@@ -1,0 +1,14 @@
+{
+  "name": "caiohub",
+  "version": "1.0.0",
+  "private": true,
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "dev": "node scripts/local.js",
+    "check:network": "node scripts/check-network.js",
+    "test": "node --test tests/*.test.js"
+  },
+  "dependencies": {
+    "@supabase/auth-js": "2.121.0"
+  }
+}

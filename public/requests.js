@@ -1,7 +1,7 @@
 // Files and local previews use this tab only. A hosted production site must
 // explicitly report live mode before the browser will send a submission.
 async function networkSettings() {
-  if (location.protocol === "file:" || (["localhost","127.0.0.1","[::1]"].includes(location.hostname) && location.host !== "localhost:4190")) return {mode:"preview"};
+  if (location.protocol === "file:" || (["localhost","127.0.0.1","[::1]"].includes(location.hostname) && location.host !== "localhost:4191")) return {mode:"preview"};
   const response = await fetch("/api/network", {cache:"no-store"});
   if (!response.ok) throw new Error();
   return response.json();

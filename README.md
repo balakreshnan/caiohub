@@ -32,7 +32,7 @@ Open [public/index.html](public/index.html) in a browser with JavaScript enabled
 
 Bookmarks, prioritization data, maturity answers, and readiness checks use local storage for the current browser and origin. Template edits and calculator inputs reset when the reader leaves the resource. The calculator uses example inputs and US dollars.
 
-Local files and Vercel Preview use a sample queue in tab storage. The connected server at `http://localhost:4190` and Vercel Production use [api/network.js](api/network.js) with Supabase after setup. Live verification codes use Supabase Auth and custom SMTP. Resend handles applicant confirmations, organizer alerts, and approval emails. The browser remembers private request lookup codes. [api/auth.js](api/auth.js) handles Google and Microsoft sign-in for designated organizers.
+Local files and Vercel Preview use a sample queue in tab storage. The connected server at `http://localhost:4191` and Vercel Production use [api/network.js](api/network.js) with Supabase after setup. Live verification codes use Supabase Auth and custom SMTP. Resend handles applicant confirmations, organizer alerts, and approval emails. The browser remembers private request lookup codes. [api/auth.js](api/auth.js) handles Google and Microsoft sign-in for designated organizers.
 
 ## Publish with Vercel
 

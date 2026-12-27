@@ -4,7 +4,7 @@ const fs = require("node:fs");
 const http = require("node:http");
 const path = require("node:path");
 if (fs.existsSync(".env.local")) process.loadEnvFile(".env.local");
-process.env.CAIO_SITE_URL = "http://localhost:4190";
+process.env.CAIO_SITE_URL = "http://localhost:4191";
 const api = new Map([["/api/network",require("../api/network")],["/api/auth",require("../api/auth")]]);
 const root = path.join(__dirname,"..","public");
 const types = {".html":"text/html; charset=utf-8",".css":"text/css",".js":"text/javascript; charset=utf-8",
@@ -17,7 +17,7 @@ const server = http.createServer(async (req,res) => {
   res.setHeader("Cache-Control","private, no-store");
   res.setHeader("X-Content-Type-Options","nosniff");
   const route = req.url.split("?")[0];
-  if (req.headers.host !== "localhost:4190") return res.writeHead(403).end();
+  if (req.headers.host !== "localhost:4191") return res.writeHead(403).end();
   const file = files.get(route);
   if (file && ["GET","HEAD"].includes(req.method)) {
     res.setHeader("Content-Type",types[path.extname(file)]);
@@ -44,4 +44,4 @@ const server = http.createServer(async (req,res) => {
     if (!res.headersSent) res.status(400).json({error:"Request could not be processed."});
   }
 });
-server.listen(4190,"127.0.0.1",()=>console.log("CAIO Hub at http://localhost:4190/#network"));
+server.listen(4191,"127.0.0.1",()=>console.log("CAIO Hub at http://localhost:4191/#network"));

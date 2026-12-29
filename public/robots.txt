@@ -1,0 +1,8 @@
+# Public content is open to search engines, AI assistants and training crawlers.
+# Includes Googlebot, bingbot, OAI-SearchBot, ChatGPT-User, GPTBot,
+# Claude-SearchBot, Claude-User and ClaudeBot.
+User-agent: *
+Allow: /
+Disallow: /api/
+
+Sitemap: https://www.caiohub.net/sitemap.xml

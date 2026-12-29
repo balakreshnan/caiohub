@@ -61,7 +61,7 @@ Use either provider or both. Keep only configured names in `CAIO_AUTH_PROVIDERS`
 
 ### Give yourself organizer access
 
-1. With Node 22+ and dependencies installed, run `node scripts/local.js` in the repository root. For a new checkout run `pnpm install --frozen-lockfile` first. Stop and restart this server after editing `.env.local`. A server already running on port 4191 only needs restarting after settings change.
+1. With a current Node.js 24 LTS release and dependencies installed, run `node scripts/local.js` in the repository root. For a new checkout run `pnpm install --frozen-lockfile` first. Stop and restart this server after editing `.env.local`. A server already running on port 4191 only needs restarting after settings change.
 2. Open the [organizer sign-in](http://localhost:4191/#network/review) and sign in with the provider you enabled. On the first visit the **account does not have organizer access** message is expected. This creates your Supabase Auth identity while keeping the review queue private.
 3. Open **Supabase → Authentication → Users**. Verify your own account and provider. Copy its **User UID** into `CAIO_ADMIN_IDS` in `.env.local`. Multiple trusted user IDs may be separated with commas. Use the Supabase UUID, not a Google or Microsoft app ID. Set `CAIO_ADMIN_EMAIL` to the single inbox that should receive new-request alerts.
 4. Restart the server and sign in again. You can view the dashboard before setting up mail. Submissions and decisions remain disabled until all required settings are present. The sign-in session uses an HttpOnly cookie for at most one hour. OTP sign-in alone never grants organizer access.
@@ -97,7 +97,7 @@ The integration uses Resend for both verification mail through Supabase SMTP and
 
 ## 7. After website approval
 
-In **Vercel → caiohub → Settings → Environment Variables**, add the nine production values above to **Production** only. Keep the repository root as the project root. The static output is `public` and the two server functions are under `api`. Use a supported Node.js version of at least 22. Leave the build command empty. A [new deployment](https://vercel.com/docs/environment-variables/managing-environment-variables) picks up the variables. Review and approve the site before merging to the production branch.
+In **Vercel → caiohub → Settings → Environment Variables**, add the nine production values above to **Production** only. Keep the repository root as the project root. Use the build and output settings in `vercel.json`. The build renders the public site into `dist` and the two server functions remain under `api`. Set the production origin to `https://www.caiohub.net` and allow `https://www.caiohub.net/api/auth` in Supabase. A [new deployment](https://vercel.com/docs/environment-variables/managing-environment-variables) picks up the variables. Review and approve the site before merging to the production branch.
 
 Choose a contact for data access or deletion requests and a retention period before public launch. The Supabase Auth identity and the application record are separate. Forgetting a lookup code only removes the local copy. Email verification checks control of the inbox. The organizer still reviews identity, suitability, capacity, and event logistics.
 

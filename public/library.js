@@ -1,11 +1,11 @@
 // The first three entries appear on the homepage. Keep IDs stable for bookmarks and shared links.
 const topics = {
-  leadership: { name: "Leadership", icon: "compass" },
-  strategy: { name: "AI strategy", icon: "target" },
-  governance: { name: "Governance", icon: "columns" },
-  operations: { name: "AI operations", icon: "layers" },
-  people: { name: "People & adoption", icon: "people" },
-  value: { name: "Value & ROI", icon: "chart" }
+  leadership: { name: "Leadership", icon: "compass", summary: "Define the Chief AI Officer’s mandate, prepare for board meetings, and build an AI Center of Excellence." },
+  strategy: { name: "AI strategy", icon: "target", summary: "Assess your organization’s AI maturity, compare potential projects, and design a pilot with a clear decision point." },
+  governance: { name: "Governance", icon: "columns", summary: "Set AI review criteria, assign decision rights, and document how teams will manage risk." },
+  operations: { name: "AI operations", icon: "layers", summary: "Check pilot readiness and evaluate AI systems before and after release." },
+  people: { name: "People & adoption", icon: "people", summary: "Plan workshops, introduce AI into an existing workflow, and learn from the teams using it." },
+  value: { name: "Value & ROI", icon: "chart", summary: "Estimate the cost of an AI pilot and test whether time saved translates into measurable business value." }
 };
 
 const library = [

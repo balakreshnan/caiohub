@@ -63,6 +63,27 @@ function download(name, value, type = "text/plain") {
 }
 
 const byId = id => resources.find(item => item.id === id);
+// Only these routes can become public documents. Saved data, applications and
+// organizer screens remain in the browser and never enter the static build.
+const publicPages = new Set([
+  "home", "start", "library", "tools", "insights", "about",
+  "network", "network/roundtables", "network/spotlight",
+  ...Object.keys(topics).map(topic => "library/" + topic),
+  ...library.map(item => "resource/" + item.id)
+]);
+const builtPage = document.body.dataset.page;
+function pagePath(route) {
+  return route === "home" ? "/" : "/" + route;
+}
+function linkPages(root) {
+  if (!builtPage) return; // Keep file previews and the source dev server usable.
+  for (const link of root.querySelectorAll('a[href^="#"]')) {
+    const route = link.hash.slice(1);
+    if (publicPages.has(route)) link.href = pagePath(route);
+    else if (route === "main") link.href = pagePath(builtPage) + "#main";
+    else link.href = "/" + link.hash;
+  }
+}
 const sourceIcon = { Medium: "Medium", Substack: "Article", YouTube: "Video" };
 const resourceIcon = item => icon(sourceIcon[item.source] || item.type);
 const mediaTime = item => item.minutes ? ` · ${item.minutes} min read` : item.duration ? " · " + item.duration : "";
@@ -176,6 +197,7 @@ function quickResults() {
       ? externalLink(item.url, `${resourceIcon(item)}<span>${item.title}<small>${item.source}${mediaTime(item)}</small></span>`)
       : `<a href="#resource/${item.id}">${icon(item.type)}<span>${item.title}</span>${icon("right")}</a>`
     ).join("") || "<p>Try a different term, like “pilot” or “governance”.</p>"}`;
+  linkPages($("#matches"));
 }
 function openSearch() {
   closeMenus();
@@ -198,8 +220,10 @@ dialog.addEventListener("click", e => {
 function listPage(page, topic) {
   const isSaved = page === "saved";
   const toolsOnly = page === "tools";
+  const category = page === "library" && Object.hasOwn(topics, topic) ? topics[topic] : null;
   const heading = isSaved ? showTitle("Saved resources", "Your reading list is stored in this browser.") :
     toolsOnly ? showTitle("Interactive tools", "Assess AI maturity, compare projects, check readiness, and model the value of a pilot.") :
+    category ? showTitle(category.name + " resources", category.summary) :
     showTitle("Resource library", "Search playbooks, frameworks, templates, tools, articles from Medium and Substack, and YouTube videos.");
   const types = [...new Set(resources.map(item => item.type))];
   $("#view").innerHTML = `<div class="collection">${heading}
@@ -222,6 +246,7 @@ function listPage(page, topic) {
       (isSaved && saved.size === 0 ?
         `<div class="empty">${icon("bookmark")}<h2>Your reading list is empty</h2><p>Use a bookmark on any resource to save it here.</p><a class="button" href="#library">Explore resources ${icon("right")}</a></div>` :
         '<div class="empty"><h2>No matching resources</h2><button class="button secondary" id="clear">Clear filters</button></div>');
+    linkPages($("#results"));
     if ($("#clear")) $("#clear").onclick = () => {
       topicFilter.value = q.value = formatFilter.value = "";
       update();
@@ -235,7 +260,16 @@ function listPage(page, topic) {
       if (q.value) params.set("q", q.value);
       if (formatFilter.value) params.set("format", formatFilter.value);
       const hash = "#" + page + (topicFilter.value ? "/" + topicFilter.value : "") + (params.size ? "?" + params : "");
-      history.replaceState(null, "", hash);
+      const route = hash.slice(1);
+      history.replaceState(null, "", builtPage && publicPages.has(route) ? pagePath(route) : hash);
+      if (!isSaved) {
+        const selected = topics[topicFilter.value];
+        const title = selected ? selected.name + " resources" : "Resource library";
+        $(".collection h1").textContent = title;
+        $(".collection .page-heading p").textContent = selected?.summary ||
+          "Search playbooks, frameworks, templates, tools, articles from Medium and Substack, and YouTube videos.";
+        document.title = title + " — CAIO Hub";
+      }
     };
     const params = new URLSearchParams(location.hash.split("?")[1]);
     q.value = params.get("q") || "";
@@ -390,20 +424,26 @@ document.addEventListener("click", e => {
 });
 
 function currentRoute() {
-  return (location.hash.slice(1).split("?")[0] || "home").split("/");
+  const hash = location.hash === "#main" ? "" : location.hash.slice(1).split("?")[0];
+  return (hash || builtPage || "home").split("/");
 }
 const startTitle = document.title;
 function render() {
+  const legacy = location.hash.slice(1);
+  if (builtPage && publicPages.has(legacy)) {
+    location.replace(pagePath(legacy));
+    return;
+  }
   const [page, id, eventId] = currentRoute();
   const home = page === "home";
   closeMenus();
-  dialog.close();
-  $("#home-page").hidden = !home;
+  if (dialog.open) dialog.close();
+  if ($("#home-page")) $("#home-page").hidden = !home;
   $("#view").hidden = home;
   $("#view").replaceChildren();
   const active = page === "resource" ? (byId(id)?.type === "Tool" ? "tools" : "library") : page;
   document.querySelectorAll(".site-header a:not(.brand)").forEach(a => {
-    if (a.hash === "#" + active) a.setAttribute("aria-current", "page");
+    if (a.hash === "#" + active || (builtPage && !a.hash && a.pathname === pagePath(active))) a.setAttribute("aria-current", "page");
     else a.removeAttribute("aria-current");
   });
   if (home) document.title = startTitle;
@@ -414,13 +454,17 @@ function render() {
   else if (page === "start") guidePage();
   else if (page === "about") aboutPage();
   else $("#view").innerHTML = showTitle("Page not found", "We couldn’t find that page.") + '<a class="button" href="#library">Browse the library</a>';
+  linkPages(document);
   window.scrollTo(0, 0);
 }
 $("#year").textContent = new Date().getFullYear();
 document.querySelectorAll("[data-icon]").forEach(el => el.outerHTML = icon(el.dataset.icon));
-$("#topics-list").innerHTML = $("#topic-grid").innerHTML = topicLinks;
-$("#cards").innerHTML = library.slice(0, 3).map(card).join("");
-$("#spotlight").innerHTML = selectionPanel(selections[0], true);
+$("#topics-list").innerHTML = topicLinks;
+if ($("#home-page")) {
+  $("#topic-grid").innerHTML = topicLinks;
+  $("#cards").innerHTML = library.slice(0, 3).map(card).join("");
+  $("#spotlight").innerHTML = selectionPanel(selections[0], true);
+}
 $("footer .profiles").innerHTML = profileLinks();
 $(".skip").onclick = e => {
   e.preventDefault();

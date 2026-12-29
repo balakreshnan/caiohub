@@ -36,9 +36,20 @@ Local files and Vercel Preview use a sample queue in tab storage. The connected 
 
 ## Publish with Vercel
 
-Follow the [network setup guide](docs/network.md) before accepting real requests. The [Vercel configuration](vercel.json) serves `public` with Node.js functions in `api`. Use Node 22+ and install the locked dependencies with `pnpm install --frozen-lockfile`. Keep the repository root as the project root and leave the build command empty. Production forms stay unavailable until the server has its configuration. Reading, tools, and interviews work independently.
+Follow the [network setup guide](docs/network.md) before accepting real requests. Use a current Node.js 24 LTS release and install the locked dependencies, including development dependencies, with `pnpm install --frozen-lockfile`. Keep the repository root as the project root. The [Vercel configuration](vercel.json) runs `node scripts/build.js`, serves the generated `dist` directory with clean URLs, and keeps the two Node.js functions in `api`. Leave dashboard build and output overrides disabled. Production forms stay unavailable until the server has its configuration. Reading, tools, and interviews work independently.
 
-To check the deployment, open `/#library/governance`, bookmark a resource, and refresh. Then compare two pilots at `/#resource/prioritizer` and export the results.
+To check the deployment, open `/library/governance`, bookmark a resource, and refresh. Then compare two pilots at `/resource/prioritizer` and export the results.
+
+## Search and AI discovery
+
+Run `pnpm preview` for a [local static preview](http://127.0.0.1:4186/) with sample registrations, or `pnpm build` to generate the files only. The build renders the public pages in [app.js](public/app.js) using the same scripts readers use. A fresh browser context for each page keeps account data and saved answers out of the output. The site still accepts old bookmarks such as `/#resource/first-90-days`.
+
+- The canonical origin is `https://www.caiohub.net`. If it changes, update [the builder](scripts/build.js), [robots.txt](public/robots.txt), [discovery tests](tests/discovery.test.js), and production authentication settings together.
+- [robots.txt](https://www.caiohub.net/robots.txt) welcomes search engines, AI assistants and training crawlers, including GPTBot and ClaudeBot. It asks crawlers to skip API routes. Authentication and database permissions enforce privacy.
+- The [XML sitemap](https://www.caiohub.net/sitemap.xml) and [plain-text guide index](https://www.caiohub.net/llms.txt) are generated from the same public route list. Saved items, registration forms, request status and organizer screens stay out of both.
+- Check that the canonical host serves the pages publicly and that Vercel Firewall allows AI Crawlers and AI Assistants. Verify ownership in [Google Search Console](https://search.google.com/search-console) and [Bing Webmaster Tools](https://www.bing.com/webmasters/), then submit the sitemap URL. Crawlers decide when to index or cite a page.
+
+Run `pnpm test` to verify the public link graph, canonical URLs, metadata, crawler rules, and network behavior.
 
 ## Edit the site
 
